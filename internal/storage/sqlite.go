@@ -2,8 +2,6 @@ package storage
 
 import (
 	"database/sql"
-	"habit-tracker/internal/models"
-	"time"
 
 	_ "github.com/mattn/go-sqlite3"
 )
