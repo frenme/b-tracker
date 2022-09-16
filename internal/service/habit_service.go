@@ -1,7 +1,6 @@
 package service
 
 import (
-	"errors"
 	"habit-tracker/internal/models"
 	"habit-tracker/internal/storage"
 	"strings"
@@ -24,7 +23,7 @@ func NewHabitService(habitStorage storage.HabitStorage, habitEntryStorage storag
 
 func (s *HabitService) CreateHabit(name, description string) (*models.Habit, error) {
 	if strings.TrimSpace(name) == "" {
-		return nil, errors.New("habit name cannot be empty")
+		return nil, models.ErrEmptyHabitName
 	}
 
 	habit := &models.Habit{
@@ -43,7 +42,7 @@ func (s *HabitService) CreateHabit(name, description string) (*models.Habit, err
 
 func (s *HabitService) GetHabit(id int) (*models.Habit, error) {
 	if id <= 0 {
-		return nil, errors.New("invalid habit ID")
+		return nil, models.ErrInvalidHabitID
 	}
 
 	return s.habitStorage.GetHabit(id)
@@ -55,11 +54,11 @@ func (s *HabitService) GetAllHabits() ([]*models.Habit, error) {
 
 func (s *HabitService) UpdateHabit(id int, name, description string) (*models.Habit, error) {
 	if id <= 0 {
-		return nil, errors.New("invalid habit ID")
+		return nil, models.ErrInvalidHabitID
 	}
 
 	if strings.TrimSpace(name) == "" {
-		return nil, errors.New("habit name cannot be empty")
+		return nil, models.ErrEmptyHabitName
 	}
 
 	habit, err := s.habitStorage.GetHabit(id)
@@ -67,7 +66,7 @@ func (s *HabitService) UpdateHabit(id int, name, description string) (*models.Ha
 		return nil, err
 	}
 	if habit == nil {
-		return nil, errors.New("habit not found")
+		return nil, models.ErrHabitNotFound
 	}
 
 	habit.Name = strings.TrimSpace(name)
@@ -83,7 +82,7 @@ func (s *HabitService) UpdateHabit(id int, name, description string) (*models.Ha
 
 func (s *HabitService) DeleteHabit(id int) error {
 	if id <= 0 {
-		return errors.New("invalid habit ID")
+		return models.ErrInvalidHabitID
 	}
 
 	habit, err := s.habitStorage.GetHabit(id)
@@ -91,7 +90,7 @@ func (s *HabitService) DeleteHabit(id int) error {
 		return err
 	}
 	if habit == nil {
-		return errors.New("habit not found")
+		return models.ErrHabitNotFound
 	}
 
 	return s.habitStorage.DeleteHabit(id)
