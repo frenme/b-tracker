@@ -2,6 +2,8 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
+	"habit-tracker/internal/models"
 	"habit-tracker/internal/service"
 	"net/http"
 	"strconv"
@@ -38,7 +40,11 @@ func (h *HabitHandler) CreateHabit(w http.ResponseWriter, r *http.Request) {
 
 	habit, err := h.habitService.CreateHabit(req.Name, req.Description)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		if errors.Is(err, models.ErrEmptyHabitName) {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+		} else {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+		}
 		return
 	}
 
@@ -97,10 +103,12 @@ func (h *HabitHandler) UpdateHabit(w http.ResponseWriter, r *http.Request) {
 
 	habit, err := h.habitService.UpdateHabit(id, req.Name, req.Description)
 	if err != nil {
-		if err.Error() == "habit not found" {
+		if errors.Is(err, models.ErrHabitNotFound) {
 			http.Error(w, err.Error(), http.StatusNotFound)
-		} else {
+		} else if errors.Is(err, models.ErrInvalidHabitID) || errors.Is(err, models.ErrEmptyHabitName) {
 			http.Error(w, err.Error(), http.StatusBadRequest)
+		} else {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 		}
 		return
 	}
@@ -119,8 +127,10 @@ func (h *HabitHandler) DeleteHabit(w http.ResponseWriter, r *http.Request) {
 
 	err = h.habitService.DeleteHabit(id)
 	if err != nil {
-		if err.Error() == "habit not found" {
+		if errors.Is(err, models.ErrHabitNotFound) {
 			http.Error(w, err.Error(), http.StatusNotFound)
+		} else if errors.Is(err, models.ErrInvalidHabitID) {
+			http.Error(w, err.Error(), http.StatusBadRequest)
 		} else {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 		}

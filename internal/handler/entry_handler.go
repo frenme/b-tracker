@@ -2,6 +2,8 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
+	"habit-tracker/internal/models"
 	"net/http"
 	"strconv"
 	"time"
@@ -41,10 +43,12 @@ func (h *HabitHandler) CheckInHabit(w http.ResponseWriter, r *http.Request) {
 
 	entry, err := h.habitService.CheckInHabit(id, date, req.Completed)
 	if err != nil {
-		if err.Error() == "habit not found" {
+		if errors.Is(err, models.ErrHabitNotFound) {
 			http.Error(w, err.Error(), http.StatusNotFound)
-		} else {
+		} else if errors.Is(err, models.ErrInvalidHabitID) {
 			http.Error(w, err.Error(), http.StatusBadRequest)
+		} else {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 		}
 		return
 	}
@@ -63,8 +67,10 @@ func (h *HabitHandler) GetHabitEntries(w http.ResponseWriter, r *http.Request) {
 
 	entries, err := h.habitService.GetHabitEntries(id)
 	if err != nil {
-		if err.Error() == "habit not found" {
+		if errors.Is(err, models.ErrHabitNotFound) {
 			http.Error(w, err.Error(), http.StatusNotFound)
+		} else if errors.Is(err, models.ErrInvalidHabitID) {
+			http.Error(w, err.Error(), http.StatusBadRequest)
 		} else {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 		}
@@ -85,8 +91,10 @@ func (h *HabitHandler) GetHabitStats(w http.ResponseWriter, r *http.Request) {
 
 	stats, err := h.habitService.GetHabitStats(id)
 	if err != nil {
-		if err.Error() == "habit not found" {
+		if errors.Is(err, models.ErrHabitNotFound) {
 			http.Error(w, err.Error(), http.StatusNotFound)
+		} else if errors.Is(err, models.ErrInvalidHabitID) {
+			http.Error(w, err.Error(), http.StatusBadRequest)
 		} else {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 		}
