@@ -1,19 +1,18 @@
 package main
 
 import (
+	"habit-tracker/internal/config"
 	"habit-tracker/internal/handler"
 	"habit-tracker/internal/service"
 	"habit-tracker/internal/storage"
 	"log"
 	"net/http"
-	"os"
 )
 
 func main() {
-	dbPath := getEnv("DB_PATH", "habits.db")
-	port := getEnv("PORT", "8080")
+	cfg := config.Load()
 
-	sqliteStorage, err := storage.NewSQLiteStorage(dbPath)
+	sqliteStorage, err := storage.NewSQLiteStorage(cfg.DBPath)
 	if err != nil {
 		log.Fatalf("Failed to initialize storage: %v", err)
 	}
@@ -24,17 +23,10 @@ func main() {
 
 	router := handler.NewRouter(habitHandler)
 
-	log.Printf("Starting server on port %s", port)
-	log.Printf("Database: %s", dbPath)
+	log.Printf("Starting server on port %s", cfg.Port)
+	log.Printf("Database: %s", cfg.DBPath)
 
-	if err := http.ListenAndServe(":"+port, router); err != nil {
+	if err := http.ListenAndServe(":"+cfg.Port, router); err != nil {
 		log.Fatalf("Server failed to start: %v", err)
 	}
-}
-
-func getEnv(key, defaultValue string) string {
-	if value := os.Getenv(key); value != "" {
-		return value
-	}
-	return defaultValue
 }
