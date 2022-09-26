@@ -8,7 +8,8 @@ import (
 func NewRouter(habitHandler *HabitHandler) *chi.Mux {
 	r := chi.NewRouter()
 
-	r.Use(middleware.Logger)
+	r.Use(LoggingMiddleware)
+	r.Use(CORSMiddleware)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.RequestID)
 
