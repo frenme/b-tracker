@@ -13,6 +13,8 @@ func NewRouter(habitHandler *HabitHandler) *chi.Mux {
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.RequestID)
 
+	r.Get("/health", HealthHandler)
+
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Route("/habits", func(r chi.Router) {
 			r.Post("/", habitHandler.CreateHabit)
