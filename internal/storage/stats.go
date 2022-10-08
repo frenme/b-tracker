@@ -43,7 +43,7 @@ func (s *SQLiteStorage) GetHabitStats(habitID int) (*models.HabitStats, error) {
 }
 
 func (s *SQLiteStorage) calculateCurrentStreak(habitID int) (int, error) {
-	query := `SELECT date, completed FROM habit_entries WHERE habit_id = ? ORDER BY date DESC`
+	query := `SELECT date, completed FROM habit_entries WHERE habit_id = ? AND completed = 1 ORDER BY date DESC`
 	rows, err := s.db.Query(query, habitID)
 	if err != nil {
 		return 0, err
@@ -51,7 +51,8 @@ func (s *SQLiteStorage) calculateCurrentStreak(habitID int) (int, error) {
 	defer rows.Close()
 
 	streak := 0
-	yesterday := time.Now().AddDate(0, 0, -1)
+	today := time.Now().Format("2006-01-02")
+	expectedDate := time.Now()
 
 	for rows.Next() {
 		var dateStr string
@@ -61,30 +62,18 @@ func (s *SQLiteStorage) calculateCurrentStreak(habitID int) (int, error) {
 			return 0, err
 		}
 
-		date, err := time.Parse("2006-01-02", dateStr)
-		if err != nil {
-			return 0, err
-		}
-
 		if streak == 0 {
-			if date.Format("2006-01-02") == time.Now().Format("2006-01-02") ||
-				date.Format("2006-01-02") == yesterday.Format("2006-01-02") {
-				if completed {
-					streak++
-				} else {
-					break
-				}
+			if dateStr == today || dateStr == expectedDate.AddDate(0, 0, -1).Format("2006-01-02") {
+				streak++
+				date, _ := time.Parse("2006-01-02", dateStr)
+				expectedDate = date.AddDate(0, 0, -1)
 			} else {
 				break
 			}
 		} else {
-			expectedDate := yesterday.AddDate(0, 0, -streak+1)
-			if date.Format("2006-01-02") == expectedDate.Format("2006-01-02") {
-				if completed {
-					streak++
-				} else {
-					break
-				}
+			if dateStr == expectedDate.Format("2006-01-02") {
+				streak++
+				expectedDate = expectedDate.AddDate(0, 0, -1)
 			} else {
 				break
 			}
