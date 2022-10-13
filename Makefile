@@ -25,3 +25,9 @@ api-test:
 
 dev: build
 	DB_PATH=habits_dev.db PORT=8080 ./$(BUILD_DIR)/$(BINARY_NAME)
+
+docker-build:
+	docker build -t habit-tracker .
+
+docker-run: docker-build
+	docker-compose up
