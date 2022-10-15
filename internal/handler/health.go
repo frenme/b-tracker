@@ -10,6 +10,7 @@ type HealthResponse struct {
 	Status    string    `json:"status"`
 	Timestamp time.Time `json:"timestamp"`
 	Version   string    `json:"version"`
+	Service   string    `json:"service"`
 }
 
 func HealthHandler(w http.ResponseWriter, r *http.Request) {
@@ -17,6 +18,7 @@ func HealthHandler(w http.ResponseWriter, r *http.Request) {
 		Status:    "ok",
 		Timestamp: time.Now(),
 		Version:   "1.0.0",
+		Service:   "habit-tracker",
 	}
 	
 	w.Header().Set("Content-Type", "application/json")
