@@ -22,4 +22,5 @@ type HabitStats struct {
 	LongestStreak    int     `json:"longest_streak"`
 	TotalCompletions int     `json:"total_completions"`
 	CompletionRate   float64 `json:"completion_rate"`
+	TotalDays        int     `json:"total_days"`
 }
