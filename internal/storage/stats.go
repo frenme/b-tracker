@@ -23,6 +23,7 @@ func (s *SQLiteStorage) GetHabitStats(habitID int) (*models.HabitStats, error) {
 	}
 
 	stats.TotalCompletions = completed
+	stats.TotalDays = total
 	if total > 0 {
 		stats.CompletionRate = float64(completed) / float64(total) * 100
 	}
